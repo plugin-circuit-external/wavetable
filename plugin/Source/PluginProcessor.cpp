@@ -788,6 +788,8 @@ void WavetableAudioProcessor::resetEffects()
 
 void WavetableAudioProcessor::limitOutput (juce::AudioSampleBuffer& buffer)
 {
+    // Hosts may take 100 and more for a fault and play silence
+    const auto limit = std::nextafter (100.0f, 0.0f);
     auto finite = true;
     for (int ch = 0; ch < buffer.getNumChannels(); ch++)
     {
@@ -795,7 +797,7 @@ void WavetableAudioProcessor::limitOutput (juce::AudioSampleBuffer& buffer)
         for (int i = 0; i < buffer.getNumSamples(); i++)
         {
             finite = finite && std::isfinite (d[i]);
-            d[i] = juce::jlimit (-100.0f, 100.0f, d[i]);
+            d[i] = juce::jlimit (-limit, limit, d[i]);
         }
     }
 

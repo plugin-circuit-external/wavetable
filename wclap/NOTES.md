@@ -37,7 +37,7 @@ than a core.
 - No memory is taken while playing, except by JUCE's own list of held keys when a key goes down or up.
 - Delay: with feedback and cross feedback both near 0 dB it grew without end. Clearing it no longer takes a long time.
 - Gate: attack and release on the right side were wrong at other rates than 44.1 kHz.
-- The output is limited to 100 (+40 dBFS), and if a number breaks inside, the plugin starts again from silence instead of staying silent.
+- The output is limited to just below 100 (+40 dBFS; from 100 up, hosts may play silence), and if a number breaks inside, the plugin starts again from silence instead of staying silent.
 - Each effect plays once, also where a damaged state names one twice: a delay behind itself grew without end.
 - With Retrig off, the step LFO stood still for the first note of each voice.
 - Values that are no numbers are refused in states and presets, also in the modulation matrix.
