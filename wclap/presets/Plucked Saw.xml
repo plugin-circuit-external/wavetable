@@ -6,7 +6,7 @@
     </MODMATRIX>
   </state>
   <param uid="osc1pos" val="80"/>
-  <param uid="osc1level" val="-6"/>
+  <param uid="osc1level" val="-1"/>
   <param uid="osc1unison" val="3"/>
   <param uid="osc1detune" val="0.06"/>
   <param uid="osc1spread" val="80"/>

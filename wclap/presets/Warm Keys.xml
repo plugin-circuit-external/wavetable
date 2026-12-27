@@ -7,10 +7,10 @@
     </MODMATRIX>
   </state>
   <param uid="osc1pos" val="25"/>
-  <param uid="osc1level" val="-6"/>
+  <param uid="osc1level" val="-4"/>
   <param uid="osc2enable" val="1"/>
   <param uid="osc2pos" val="30"/>
-  <param uid="osc2level" val="-16"/>
+  <param uid="osc2level" val="-14"/>
   <param uid="attack" val="0.004"/>
   <param uid="decay" val="1.2"/>
   <param uid="sustain" val="35"/>

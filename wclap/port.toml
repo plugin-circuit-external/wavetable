@@ -35,10 +35,10 @@ paths = ["plugin/Source/FX", "modules/gin/modules/gin_dsp/dsp/gin_distortion.h"]
 notice = ["kit:licenses/MIT.txt"]
 
 [[component]]
-name = "Plate reverb"
+name = "Plate reverb and fast math"
 license = "MIT"
 copyright = ["Copyright (c) 2023 Mike Jarmy"]
-paths = ["modules/gin/modules/gin_dsp/dsp/gin_platereverb.h"]
+paths = ["wclap/gin/gin_platereverb.h", "modules/gin/modules/gin_dsp/dsp/gin_fastmath.h"]
 notice = ["kit:licenses/MIT.txt"]
 
 [[component]]
@@ -61,3 +61,17 @@ license = "WTFPL"
 copyright = ["Copyright (c) 2011, Auerhaus Development, LLC"]
 paths = ["modules/gin/modules/gin/utilities/gin_easing.h"]
 notice = ["modules/gin/modules/gin/utilities/gin_easing.h"]
+
+[[component]]
+name = "dRowAudio: triggered scope"
+license = "MIT"
+copyright = ["Copyright 2004-13 by dRowAudio"]
+paths = ["modules/gin/modules/gin_dsp/components/gin_triggeredscope.h", "modules/gin/modules/gin_dsp/components/gin_triggeredscope.cpp"]
+notice = ["kit:licenses/MIT.txt"]
+
+[[component]]
+name = "PinkNoise"
+license = "MIT"
+copyright = ["Copyright 2020 Thomas Merchant"]
+paths = ["modules/gin/modules/gin_dsp/dsp/gin_noise.h"]
+notice = ["modules/gin/modules/gin_dsp/dsp/gin_noise.h:98-116"]

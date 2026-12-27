@@ -12,10 +12,10 @@
   <param uid="osc1unison" val="4"/>
   <param uid="osc1detune" val="0.1"/>
   <param uid="osc1spread" val="80"/>
-  <param uid="osc1level" val="-8"/>
+  <param uid="osc1level" val="-4"/>
   <param uid="osc2enable" val="1"/>
   <param uid="osc2tune" val="-24"/>
-  <param uid="osc2level" val="-10"/>
+  <param uid="osc2level" val="-6"/>
   <param uid="attack" val="2"/>
   <param uid="decay" val="2"/>
   <param uid="sustain" val="100"/>

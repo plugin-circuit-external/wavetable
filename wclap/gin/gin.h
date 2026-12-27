@@ -71,8 +71,8 @@ namespace gin
 #include <gin_dsp/dsp/gin_modulation.h>
 #include <gin_dsp/dsp/gin_noise.h>
 #include <gin_dsp/dsp/gin_oscillators.h>
-#include <gin_dsp/dsp/gin_platereverb.h>
-#include <gin_dsp/dsp/gin_steplfo.h>
+#include "gin_platereverb.h"
+#include "gin_steplfo.h"
 #include "gin_stereodelay.h"
 #include "gin_synthesiser.h"
 #include <gin_dsp/dsp/gin_dcblocker.h>

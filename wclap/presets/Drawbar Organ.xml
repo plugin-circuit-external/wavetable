@@ -22,4 +22,5 @@
   <param uid="chSpeed" val="5.5"/>
   <param uid="chWidth" val="0.8"/>
   <param uid="chMix" val="0.5"/>
+  <param uid="level" val="-5"/>
 </state>

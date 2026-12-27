@@ -44,4 +44,5 @@
   <param uid="rvbMix" val="0.4"/>
   <param uid="rvbLowpass" val="8000"/>
   <param uid="rvbDamping" val="6000"/>
+  <param uid="level" val="-5"/>
 </state>

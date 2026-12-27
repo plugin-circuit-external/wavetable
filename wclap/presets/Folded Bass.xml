@@ -8,7 +8,7 @@
   </state>
   <param uid="osc1tune" val="-12"/>
   <param uid="osc1pos" val="20"/>
-  <param uid="osc1level" val="-6"/>
+  <param uid="osc1level" val="-4"/>
   <param uid="osc1retrig" val="1"/>
   <param uid="attack" val="0.002"/>
   <param uid="decay" val="0.4"/>

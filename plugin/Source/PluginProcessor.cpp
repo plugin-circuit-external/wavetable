@@ -454,6 +454,7 @@ WavetableAudioProcessor::WavetableAudioProcessor()
 	mtsClient = MTS_RegisterClient();
     enableLegacyMode();
     setVoiceStealingEnabled (true);
+    juce::Random::getSystemRandom(); // makes itself when it is used first, not in the first note
 
     osc1Table = defaultTables[0];
     osc2Table = defaultTables[1];

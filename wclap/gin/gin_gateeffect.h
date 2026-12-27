@@ -59,8 +59,13 @@ public:
         adsrR.setDecay (0.0f);
         adsrL.setSustainLevel (1.0f);
         adsrR.setSustainLevel (1.0f);
-        stepsL.ensureStorageAllocated (64);
-        stepsR.ensureStorageAllocated (64);
+        // An array takes more than it is asked for and gives it back when it gets shorter: here, not while it plays
+        for (auto* steps : { &stepsL, &stepsR })
+        {
+            steps->resize (64);
+            steps->resize (1);
+            steps->clearQuick();
+        }
     }
     void setSampleRate (double sr)
     {

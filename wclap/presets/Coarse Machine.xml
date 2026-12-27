@@ -37,4 +37,5 @@
   <param uid="crushrate" val="0.35"/>
   <param uid="crushrez" val="0.4"/>
   <param uid="crushmix" val="0.6"/>
+  <param uid="level" val="-3"/>
 </state>

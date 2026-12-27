@@ -40,6 +40,7 @@ than a core.
 - The output is limited to just below 100 (+40 dBFS; from 100 up, hosts may play silence), and if a number breaks inside, the plugin starts again from silence instead of staying silent.
 - Each effect plays once, also where a damaged state names one twice: a delay behind itself grew without end.
 - With Retrig off, the step LFO stood still for the first note of each voice.
+- A reset also empties the plate reverb. The original kept a sample in each of its two loops, which then faded for seconds.
 - Values that are no numbers are refused in states and presets, also in the modulation matrix.
 - The step LFO, the gate, the switches and the matrix aren't parameters of the host. The editor sends them to the engine itself.
 - `wclap/gin` has changed copies of some files of Gin, the author's library: no MIDI learn, no checks for updates and news, no folder watcher.

@@ -8,10 +8,10 @@
     </MODMATRIX>
   </state>
   <param uid="osc1pos" val="20"/>
-  <param uid="osc1level" val="-6"/>
+  <param uid="osc1level" val="-1"/>
   <param uid="osc2enable" val="1"/>
   <param uid="osc2pos" val="30"/>
-  <param uid="osc2level" val="-14"/>
+  <param uid="osc2level" val="-9"/>
   <param uid="osc2tune" val="12"/>
   <param uid="attack" val="0.001"/>
   <param uid="decay" val="0.6"/>
