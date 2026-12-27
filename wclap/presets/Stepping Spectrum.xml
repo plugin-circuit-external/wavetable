@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<state name="Stepping Spectrum" author="plugin-circuit" tags="sequence">
+  <state wt1="Climbing" wt2="Two Peaks">
+    <MODMATRIX>
+      <MODITEM srcId="mstep" depth="0.5" enabled="1" dstId="osc1pos" function="linear" biPolarMapping="1"/>
+      <MODITEM srcId="mstep" depth="0.45" enabled="1" dstId="osc2pos" function="linear" biPolarMapping="1"/>
+    </MODMATRIX>
+  </state>
+  <param uid="osc1level" val="-8"/>
+  <param uid="osc2enable" val="1"/>
+  <param uid="osc2level" val="-10"/>
+  <param uid="attack" val="0.003"/>
+  <param uid="decay" val="0.3"/>
+  <param uid="sustain" val="90"/>
+  <param uid="release" val="0.3"/>
+  <param uid="fltfreq" val="100"/>
+  <param uid="fltres" val="10"/>
+  <param uid="fltamount" val="0"/>
+  <param uid="fltattack" val="0.01"/>
+  <param uid="fltdecay" val="0.3"/>
+  <param uid="fltsustain" val="0"/>
+  <param uid="fltrelease" val="0.3"/>
+  <param uid="flttype" val="0"/>
+  <param uid="fltkey" val="0"/>
+  <param uid="fltvel" val="0"/>
+  <param uid="slfoenable" val="1"/>
+  <param uid="slfobeat" val="7"/>
+  <param uid="slfolength" val="8"/>
+  <param uid="slforetrig" val="1"/>
+  <param uid="slfostep1" val="-0.9"/>
+  <param uid="slfostep2" val="-0.2"/>
+  <param uid="slfostep3" val="0.5"/>
+  <param uid="slfostep4" val="-0.6"/>
+  <param uid="slfostep5" val="0.1"/>
+  <param uid="slfostep6" val="0.9"/>
+  <param uid="slfostep7" val="-0.4"/>
+  <param uid="slfostep8" val="0.3"/>
+  <param uid="dlEnable" val="1"/>
+  <param uid="dlSync" val="1"/>
+  <param uid="dlBeat" val="8"/>
+  <param uid="dlFb" val="-9"/>
+  <param uid="dlCf" val="-12"/>
+  <param uid="dlMix" val="25"/>
+</state>

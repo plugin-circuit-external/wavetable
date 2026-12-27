@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<state name="Gated Choir" author="plugin-circuit" tags="sequence">
+  <state wt1="Vowels" wt2="Comb">
+    <MODMATRIX>
+      <MODITEM srcId="lfo1" depth="0.5" enabled="1" dstId="osc1pos" function="linear" biPolarMapping="1"/>
+      <MODITEM srcId="lfo1" depth="0.3" enabled="1" dstId="osc2pos" function="linear" biPolarMapping="1"/>
+    </MODMATRIX>
+  </state>
+  <param uid="osc1unison" val="6"/>
+  <param uid="osc1detune" val="0.12"/>
+  <param uid="osc1spread" val="80"/>
+  <param uid="osc1level" val="-8"/>
+  <param uid="osc2enable" val="1"/>
+  <param uid="osc2level" val="-16"/>
+  <param uid="attack" val="0.2"/>
+  <param uid="decay" val="0.5"/>
+  <param uid="sustain" val="100"/>
+  <param uid="release" val="0.8"/>
+  <param uid="fltfreq" val="96"/>
+  <param uid="fltres" val="5"/>
+  <param uid="fltamount" val="0"/>
+  <param uid="fltattack" val="0.01"/>
+  <param uid="fltdecay" val="0.3"/>
+  <param uid="fltsustain" val="0"/>
+  <param uid="fltrelease" val="0.3"/>
+  <param uid="flttype" val="0"/>
+  <param uid="fltkey" val="0"/>
+  <param uid="fltvel" val="0"/>
+  <param uid="gateenable" val="1"/>
+  <param uid="gatebeat" val="7"/>
+  <param uid="gatelength" val="8"/>
+  <param uid="gateattack" val="0.004"/>
+  <param uid="gaterelease" val="0.03"/>
+  <param uid="lfo1enable" val="1"/>
+  <param uid="lfo1wave" val="1"/>
+  <param uid="lfo1rate" val="0.15"/>
+  <param uid="rvEnable" val="1"/>
+  <param uid="rvbSize" val="0.7"/>
+  <param uid="rvbDecay" val="0.7"/>
+  <param uid="rvbMix" val="0.3"/>
+  <param uid="rvbLowpass" val="8000"/>
+  <param uid="rvbDamping" val="6000"/>
+</state>

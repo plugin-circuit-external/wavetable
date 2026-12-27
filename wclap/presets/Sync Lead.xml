@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<state name="Sync Lead" author="plugin-circuit" tags="lead">
+  <state wt1="Synced Saw" wt2="Synced Sine">
+    <MODMATRIX>
+      <MODITEM srcId="env1" depth="0.4" enabled="1" dstId="osc1pos" function="linear" biPolarMapping="0"/>
+      <MODITEM srcId="lfo1" depth="0.06" enabled="1" dstId="osc1finetune" function="linear" biPolarMapping="1"/>
+      <MODITEM srcId="cc1" depth="0.4" enabled="1" dstId="osc1pos" function="linear" biPolarMapping="0"/>
+    </MODMATRIX>
+  </state>
+  <param uid="osc1pos" val="25"/>
+  <param uid="osc1level" val="-8"/>
+  <param uid="osc1unison" val="2"/>
+  <param uid="osc1detune" val="0.05"/>
+  <param uid="osc1spread" val="80"/>
+  <param uid="attack" val="0.005"/>
+  <param uid="decay" val="0.3"/>
+  <param uid="sustain" val="85"/>
+  <param uid="release" val="0.2"/>
+  <param uid="fltfreq" val="98"/>
+  <param uid="fltres" val="8"/>
+  <param uid="fltamount" val="0"/>
+  <param uid="fltattack" val="0.01"/>
+  <param uid="fltdecay" val="0.3"/>
+  <param uid="fltsustain" val="0"/>
+  <param uid="fltrelease" val="0.3"/>
+  <param uid="flttype" val="0"/>
+  <param uid="fltkey" val="0"/>
+  <param uid="fltvel" val="0"/>
+  <param uid="env1enable" val="1"/>
+  <param uid="env1attack" val="0.01"/>
+  <param uid="env1decay" val="0.8"/>
+  <param uid="env1sustain" val="30"/>
+  <param uid="env1release" val="0.3"/>
+  <param uid="lfo1enable" val="1"/>
+  <param uid="lfo1wave" val="1"/>
+  <param uid="lfo1rate" val="5.5"/>
+  <param uid="lfo1delay" val="0.4"/>
+  <param uid="lfo1fade" val="0.5"/>
+  <param uid="mono" val="1"/>
+  <param uid="gMode" val="2"/>
+  <param uid="gRate" val="0.07"/>
+  <param uid="dlEnable" val="1"/>
+  <param uid="dlSync" val="1"/>
+  <param uid="dlBeat" val="11"/>
+  <param uid="dlFb" val="-14"/>
+  <param uid="dlCf" val="-16"/>
+  <param uid="dlMix" val="20"/>
+</state>

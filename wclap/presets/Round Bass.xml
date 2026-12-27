@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<state name="Round Bass" author="plugin-circuit" tags="bass">
+  <state wt1="Sine to Saw" wt2="Sine to Saw">
+    <MODMATRIX>
+      <MODITEM srcId="vel" depth="0.15" enabled="1" dstId="osc1pos" function="linear" biPolarMapping="0"/>
+    </MODMATRIX>
+  </state>
+  <param uid="osc1tune" val="-12"/>
+  <param uid="osc1pos" val="45"/>
+  <param uid="osc1level" val="-4"/>
+  <param uid="osc1retrig" val="1"/>
+  <param uid="subenable" val="1"/>
+  <param uid="subwave" val="0"/>
+  <param uid="subtune" val="-24"/>
+  <param uid="sublevel" val="-10"/>
+  <param uid="subretrig" val="1"/>
+  <param uid="attack" val="0.002"/>
+  <param uid="decay" val="0.4"/>
+  <param uid="sustain" val="70"/>
+  <param uid="release" val="0.12"/>
+  <param uid="fltfreq" val="44"/>
+  <param uid="fltres" val="15"/>
+  <param uid="fltamount" val="0.3"/>
+  <param uid="fltattack" val="0.001"/>
+  <param uid="fltdecay" val="0.25"/>
+  <param uid="fltsustain" val="10"/>
+  <param uid="fltrelease" val="0.15"/>
+  <param uid="flttype" val="1"/>
+  <param uid="fltkey" val="40"/>
+  <param uid="fltvel" val="50"/>
+  <param uid="mono" val="1"/>
+  <param uid="gMode" val="2"/>
+  <param uid="gRate" val="0.05"/>
+  <param uid="legato" val="1"/>
+</state>

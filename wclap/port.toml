@@ -1,0 +1,63 @@
+title = "Wavetable"
+description = "Wavetable synthesizer with two oscillators, a modulation matrix, step LFO and five effects"
+authors = ["Roland Rabien"]
+license = "BSD-3-Clause"
+homepage = "https://socalabs.com/"
+
+[upstream]
+repository = "https://github.com/FigBug/Wavetable"
+commit = "1a3df7e2f2cb35c991dcac7639557c22c73d1c97"
+changes = "Built for WebAssembly, with the editor as a separate web module, own computed wavetables, presets and icons, notes that always end, and without MIDI learn, MTS-ESP and update checks."
+
+[[component]]
+name = "Fonts Barlow and Inter"
+license = "OFL-1.1"
+url = "https://github.com/jpt/barlow"
+copyright = ["Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)", "Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)"]
+paths = ["modules/gin/modules/gin_plugin/lookandfeel/gin_resources.cpp"]
+notice = ["kit:licenses/fonts/OFL-1.1.txt"]
+
+[[component]]
+name = "Gin"
+license = "BSD-3-Clause"
+url = "https://github.com/FigBug/Gin"
+copyright = ["Copyright (c) 2018, Roland Rabien"]
+note = "some files changed, in wclap/gin"
+paths = ["modules/gin"]
+notice = ["modules/gin/LICENSE"]
+
+[[component]]
+name = "Airwindows: DeRez2, FireAmp, GrindAmp and the distortion"
+license = "MIT"
+url = "https://github.com/airwindows/airwindows"
+copyright = ["Copyright (c) 2016 airwindows", "Copyright (c) 2018 Chris Johnson"]
+paths = ["plugin/Source/FX", "modules/gin/modules/gin_dsp/dsp/gin_distortion.h"]
+notice = ["kit:licenses/MIT.txt"]
+
+[[component]]
+name = "Plate reverb"
+license = "MIT"
+copyright = ["Copyright (c) 2023 Mike Jarmy"]
+paths = ["modules/gin/modules/gin_dsp/dsp/gin_platereverb.h"]
+notice = ["kit:licenses/MIT.txt"]
+
+[[component]]
+name = "muParser"
+license = "MIT"
+copyright = ["Copyright (C) 2013 Ingo Berg"]
+paths = ["modules/gin/modules/gin/3rdparty/muParser"]
+notice = ["kit:licenses/MIT.txt"]
+
+[[component]]
+name = "AudioFilter"
+license = "MIT"
+note = "the readme says MIT and names no holder"
+paths = ["modules/gin/modules/gin_dsp/3rdparty/AudioFilter"]
+notice = ["modules/gin/modules/gin_dsp/3rdparty/AudioFilter/readme.md"]
+
+[[component]]
+name = "AHEasing"
+license = "WTFPL"
+copyright = ["Copyright (c) 2011, Auerhaus Development, LLC"]
+paths = ["modules/gin/modules/gin/utilities/gin_easing.h"]
+notice = ["modules/gin/modules/gin/utilities/gin_easing.h"]

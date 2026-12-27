@@ -24,7 +24,7 @@ private:
     WavetableAudioProcessor& wtProc;
 
     gin::TriggeredScope scope { wtProc.scopeFifo };
-    gin::SynthesiserUsage usage { wtProc };
+    gin::SynthesiserUsage usage { [this] { return std::pair<int, int> { wtProc.live.voices, wtProc.live.cpu }; } };
     gin::ModulationOverview modOverview { wtProc.modMatrix };
     gin::ModOverlay modOverlay;
 

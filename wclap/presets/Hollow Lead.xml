@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<state name="Hollow Lead" author="plugin-circuit" tags="lead">
+  <state wt1="Even and Odd" wt2="One to Two">
+    <MODMATRIX>
+      <MODITEM srcId="lfo1" depth="0.05" enabled="1" dstId="osc1finetune" function="linear" biPolarMapping="1"/>
+      <MODITEM srcId="cc1" depth="0.6" enabled="1" dstId="osc1pos" function="linear" biPolarMapping="0"/>
+    </MODMATRIX>
+  </state>
+  <param uid="osc1level" val="-6"/>
+  <param uid="osc2enable" val="1"/>
+  <param uid="osc2pos" val="20"/>
+  <param uid="osc2level" val="-16"/>
+  <param uid="osc2tune" val="12"/>
+  <param uid="attack" val="0.02"/>
+  <param uid="decay" val="0.3"/>
+  <param uid="sustain" val="85"/>
+  <param uid="release" val="0.25"/>
+  <param uid="fltfreq" val="82"/>
+  <param uid="fltres" val="12"/>
+  <param uid="fltamount" val="0.15"/>
+  <param uid="fltattack" val="0.02"/>
+  <param uid="fltdecay" val="0.4"/>
+  <param uid="fltsustain" val="40"/>
+  <param uid="fltrelease" val="0.3"/>
+  <param uid="flttype" val="0"/>
+  <param uid="fltkey" val="60"/>
+  <param uid="fltvel" val="0"/>
+  <param uid="lfo1enable" val="1"/>
+  <param uid="lfo1wave" val="1"/>
+  <param uid="lfo1rate" val="5"/>
+  <param uid="lfo1delay" val="0.3"/>
+  <param uid="lfo1fade" val="0.4"/>
+  <param uid="rvEnable" val="1"/>
+  <param uid="rvbSize" val="0.5"/>
+  <param uid="rvbDecay" val="0.5"/>
+  <param uid="rvbMix" val="0.2"/>
+  <param uid="rvbLowpass" val="8000"/>
+  <param uid="rvbDamping" val="6000"/>
+</state>

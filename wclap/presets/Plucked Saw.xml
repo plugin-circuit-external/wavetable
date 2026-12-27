@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<state name="Plucked Saw" author="plugin-circuit" tags="pluck">
+  <state wt1="Sine to Saw" wt2="Pulse Width">
+    <MODMATRIX>
+    </MODMATRIX>
+  </state>
+  <param uid="osc1pos" val="80"/>
+  <param uid="osc1level" val="-6"/>
+  <param uid="osc1unison" val="3"/>
+  <param uid="osc1detune" val="0.06"/>
+  <param uid="osc1spread" val="80"/>
+  <param uid="attack" val="0.001"/>
+  <param uid="decay" val="0.5"/>
+  <param uid="sustain" val="0"/>
+  <param uid="release" val="0.4"/>
+  <param uid="fltfreq" val="48"/>
+  <param uid="fltres" val="18"/>
+  <param uid="fltamount" val="0.5"/>
+  <param uid="fltattack" val="0.001"/>
+  <param uid="fltdecay" val="0.22"/>
+  <param uid="fltsustain" val="0"/>
+  <param uid="fltrelease" val="0.2"/>
+  <param uid="flttype" val="1"/>
+  <param uid="fltkey" val="50"/>
+  <param uid="fltvel" val="40"/>
+  <param uid="dlEnable" val="1"/>
+  <param uid="dlSync" val="1"/>
+  <param uid="dlBeat" val="10"/>
+  <param uid="dlFb" val="-12"/>
+  <param uid="dlCf" val="-14"/>
+  <param uid="dlMix" val="25"/>
+  <param uid="rvEnable" val="1"/>
+  <param uid="rvbSize" val="0.5"/>
+  <param uid="rvbDecay" val="0.5"/>
+  <param uid="rvbMix" val="0.15"/>
+  <param uid="rvbLowpass" val="8000"/>
+  <param uid="rvbDamping" val="6000"/>
+</state>

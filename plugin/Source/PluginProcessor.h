@@ -52,16 +52,39 @@ public:
     juce::Array<float> getLiveFilterCutoff();
     gin::WTOscillator::Params getLiveWTParams (int osc);
 
+    // What the editor shows of the playing voices. The engine writes it as numbers, the editor's copy of this class reads it.
+    struct Live
+    {
+        int voices = 0, cpu = 0;
+        gin::WTOscillator::Params wt[Cfg::numOSCs];
+        std::vector<std::pair<int, float>> adsr, filter, env[Cfg::numENVs];
+        std::vector<float> lfo[Cfg::numLFOs], step; // the mono one first
+        juce::Array<float> cutoff;
+    } live;
+
+    /** Message thread: the newest numbers, if there are any since the last call. */
+    bool readLive (std::vector<float>&);
+    void showLive (const float* values, int numValues);
+
     void reloadWavetables();
     void incWavetable (int osc, int delta);
     bool loadUserWavetable (int osc, const juce::File& f, int sz);
+    bool setUserWavetable (int osc, const juce::String& name, const juce::MemoryBlock& data, int sz);
+    void setFactoryWavetable (int osc, const juce::String& name);
     juce::StringArray getWavetableNames() const;
-    juce::Array<juce::File> getWavetableFiles() const;
+
+    /** Message thread: frees tables that the audio thread has given back. */
+    void freeOldTables();
+    bool hasOldTables() const noexcept { return newTables[0].isOld.load() || newTables[1].isOld.load(); }
 
     void applyEffects (juce::AudioSampleBuffer& buffer);
     void applyEffect (juce::AudioSampleBuffer& buffer, int fxId);
 
-    bool loadWaveTable (gin::Wavetable& table, double sr, const juce::MemoryBlock& wav, const juce::String& format, int size);
+    /** The size in samples of a wave in this file, 0 if it is none that can be played. */
+    static int checkWavetable (const juce::MemoryBlock& wav, int size);
+    static constexpr int maxWavetableBytes = 4 * 1024 * 1024;
+    bool loadWaveTable (gin::Wavetable& table, double sr, const juce::MemoryBlock& wav, int size);
+    void takeNewTables();
 
     // Voice Params
     struct OSCParams
@@ -338,24 +361,42 @@ public:
     gin::StepLFO modStepLFO;
 
     juce::AudioPlayHead* playhead = nullptr;
-    bool blockMissed = false;
-    bool presetLoaded = false;
+    std::atomic<bool> presetLoaded { false };
     bool lastMono = false;
 
     struct CurTable
     {
         juce::String name;
         double sampleRate = 0.0;
+        juce::MemoryBlock data;
+        int size = 0;
     };
 
     CurTable curTables[Cfg::numOSCs];
 
-    juce::CriticalSection dspLock;
+    // A table on its way to the audio thread, which takes it before a block and leaves the old one here
+    struct NewTable
+    {
+        gin::Wavetable table;
+        juce::SpinLock lock;
+        bool isNew = false;
+        std::atomic<bool> isOld { false };
+    };
+
+    NewTable newTables[Cfg::numOSCs];
     juce::Random rng;
 
 	MTSClient* mtsClient = nullptr;
 
 private:
+    void writeLive (int numSamples);
+
+    static constexpr int maxLive = 16384;
+    juce::SpinLock liveLock;
+    std::array<float, maxLive> liveValues {};
+    int numLive = 0, liveSamples = 0, liveCpu = 0;
+    std::atomic<bool> liveWanted { false };
+
     bool isParamLocked (gin::Parameter* p) override;
     float getSmoothingTime (gin::Parameter*);
 

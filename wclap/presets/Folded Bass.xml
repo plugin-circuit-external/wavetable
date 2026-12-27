@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<state name="Folded Bass" author="plugin-circuit" tags="bass">
+  <state wt1="Folded Sine" wt2="Synced Saw">
+    <MODMATRIX>
+      <MODITEM srcId="env1" depth="0.45" enabled="1" dstId="osc1pos" function="linear" biPolarMapping="0"/>
+    </MODMATRIX>
+  </state>
+  <param uid="osc1tune" val="-12"/>
+  <param uid="osc1pos" val="20"/>
+  <param uid="osc1level" val="-6"/>
+  <param uid="osc1retrig" val="1"/>
+  <param uid="attack" val="0.002"/>
+  <param uid="decay" val="0.4"/>
+  <param uid="sustain" val="80"/>
+  <param uid="release" val="0.12"/>
+  <param uid="fltfreq" val="62"/>
+  <param uid="fltres" val="20"/>
+  <param uid="fltamount" val="0.25"/>
+  <param uid="fltattack" val="0.001"/>
+  <param uid="fltdecay" val="0.3"/>
+  <param uid="fltsustain" val="20"/>
+  <param uid="fltrelease" val="0.2"/>
+  <param uid="flttype" val="1"/>
+  <param uid="fltkey" val="30"/>
+  <param uid="fltvel" val="0"/>
+  <param uid="env1enable" val="1"/>
+  <param uid="env1attack" val="0.001"/>
+  <param uid="env1decay" val="0.4"/>
+  <param uid="env1sustain" val="20"/>
+  <param uid="env1release" val="0.2"/>
+  <param uid="dsEnable" val="1"/>
+  <param uid="dsAmount" val="0.3"/>
+  <param uid="mono" val="1"/>
+</state>

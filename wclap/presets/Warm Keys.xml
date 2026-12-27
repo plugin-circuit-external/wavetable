@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<state name="Warm Keys" author="plugin-circuit" tags="keys">
+  <state wt1="Triangle to Square" wt2="Drawbars">
+    <MODMATRIX>
+      <MODITEM srcId="vel" depth="0.2" enabled="1" dstId="osc1pos" function="linear" biPolarMapping="0"/>
+    </MODMATRIX>
+  </state>
+  <param uid="osc1pos" val="25"/>
+  <param uid="osc1level" val="-6"/>
+  <param uid="osc2enable" val="1"/>
+  <param uid="osc2pos" val="30"/>
+  <param uid="osc2level" val="-16"/>
+  <param uid="attack" val="0.004"/>
+  <param uid="decay" val="1.2"/>
+  <param uid="sustain" val="35"/>
+  <param uid="release" val="0.35"/>
+  <param uid="fltfreq" val="70"/>
+  <param uid="fltres" val="5"/>
+  <param uid="fltamount" val="0.35"/>
+  <param uid="fltattack" val="0.002"/>
+  <param uid="fltdecay" val="0.6"/>
+  <param uid="fltsustain" val="10"/>
+  <param uid="fltrelease" val="0.4"/>
+  <param uid="flttype" val="0"/>
+  <param uid="fltkey" val="40"/>
+  <param uid="fltvel" val="60"/>
+  <param uid="chEnable" val="1"/>
+  <param uid="chDelay" val="8"/>
+  <param uid="chDepth" val="1.5"/>
+  <param uid="chSpeed" val="0.8"/>
+  <param uid="chWidth" val="0.8"/>
+  <param uid="chMix" val="0.35"/>
+</state>

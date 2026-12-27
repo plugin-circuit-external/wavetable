@@ -3,10 +3,11 @@
 #include <JuceHeader.h>
 #include "PluginProcessor.h"
 #include "Cfg.h"
+#include "tables.h"
 
 //==============================================================================
 class OscillatorBox : public gin::ParamBox,
-                      public Value::Listener
+                      public juce::Value::Listener
 {
 public:
     OscillatorBox (const juce::String& name, WavetableAudioProcessor& proc_, int idx_)
@@ -87,8 +88,23 @@ public:
     
     void loadUserWavetable (const juce::File& f)
     {
-        auto sz = gin::getWavetableSize (f);
-        if (sz <= 0)
+        // 256 waves of 2048 floats are 2 MB, and the data becomes part of the state
+        if (f.getSize() > WavetableAudioProcessor::maxWavetableBytes)
+        {
+            showProblem ("This file is too large. A wavetable may have 4 MB.");
+            return;
+        }
+
+        juce::MemoryBlock data;
+        f.loadFileAsData (data);
+
+        if (WavetableAudioProcessor::checkWavetable (data, 256) == 0)
+        {
+            showProblem ("This is not a wav file, or it is shorter than a wave.");
+            return;
+        }
+
+        if (WavetableAudioProcessor::checkWavetable (data, -1) == 0)
         {
             auto w = std::make_shared<gin::PluginAlertWindow> ("Import Wavetable", "Wav file does not contain Wavetable metadata. What is the wavetable size?", juce::AlertWindow::NoIcon, getParentComponent());
             w->setLookAndFeel (proc.processorOptions.lookAndFeel.get());
@@ -98,13 +114,13 @@ public:
             w->addButton ("OK", 1, juce::KeyPress (juce::KeyPress::returnKey));
             w->addButton ("Cancel", 0, juce::KeyPress (juce::KeyPress::escapeKey));
 
-            w->runAsync (*getParentComponent(), [this, w, f] (int ret)
+            w->runAsync (*getParentComponent(), [this, w, data, name = f.getFileNameWithoutExtension()] (int ret)
             {
                 auto userSize = w->getComboBoxComponent ("size")->getText().getIntValue();
 
                 w->setVisible (false);
-                if (ret == 1)
-                    proc.loadUserWavetable (idx, f, userSize);
+                if (ret == 1 && ! proc.setUserWavetable (idx, name, data, userSize))
+                    showProblem ("The file is shorter than a wave.");
             });
         }
         else
@@ -113,6 +129,14 @@ public:
         }
     }
     
+    void showProblem (const juce::String& text)
+    {
+        auto w = std::make_shared<gin::PluginAlertWindow> ("Import Wavetable", text, juce::AlertWindow::NoIcon, getParentComponent());
+        w->setLookAndFeel (proc.processorOptions.lookAndFeel.get());
+        w->addButton ("OK", 1, juce::KeyPress (juce::KeyPress::returnKey), juce::KeyPress (juce::KeyPress::escapeKey));
+        w->runAsync (*getParentComponent(), [w] (int) { w->setVisible (false); });
+    }
+
     void mouseDown (const juce::MouseEvent& e) override
     {
         if (e.originalComponent != wt) return;
@@ -143,30 +167,13 @@ public:
         }
         else if (e.originalComponent == &h && e.mouseWasClicked() && e.x >= prevButton.getRight() && e.x <= nextButton.getX())
         {
-            auto files = proc.getWavetableFiles();
-
             std::map<juce::String, juce::PopupMenu> menus;
 
-            for (auto& f : files)
+            for (auto& table : own_tables::getList())
             {
-                auto t = f.getFileNameWithoutExtension();
-                auto category = f.getParentDirectory().getFileName();
+                juce::String t = table.name;
 
-                menus[category].addItem (t, [this, t]
-                {
-                    if (idx == 0)
-                    {
-                        proc.userTable1.reset();
-                        proc.osc1Table = t;
-                    }
-                    else
-                    {
-                        proc.userTable2.reset();
-                        proc.osc2Table = t;
-                    }
-
-                    proc.reloadWavetables();
-                });
+                menus[table.category].addItem (t, [this, t] { proc.setFactoryWavetable (idx, t); });
             }
 
             juce::PopupMenu m;
@@ -275,13 +282,7 @@ public:
         adsr->setParams (preset.attack, preset.decay, preset.sustain, preset.release);
         adsr->phaseCallback = [this]
         {
-            std::vector<std::pair<int, float>> res;
-
-            for (auto v : proc.getActiveVoices())
-                if (auto wtv = dynamic_cast<WavetableVoice*> (v))
-                    res.push_back (wtv->adsr.getCurrentPhase());
-
-            return res;
+            return proc.live.adsr;
         };
         addControl (adsr, 0, 0, 4, 1);
 
@@ -338,16 +339,7 @@ public:
         adsr->setParams (flt.attack, flt.decay, flt.sustain, flt.release);
         adsr->phaseCallback = [this, &flt]
         {
-            std::vector<std::pair<int, float>> res;
-
-            if (flt.amount->getUserValue() != 0.0f)
-            {
-                for (auto voice : proc.getActiveVoices())
-                    if (auto wtv = dynamic_cast<WavetableVoice*> (voice))
-                        res.push_back (wtv->filterADSR.getCurrentPhase());
-            }
-
-            return res;
+            return flt.amount->getUserValue() != 0.0f ? proc.live.filter : std::vector<std::pair<int, float>>();
         };
         addControl (adsr, 3, 0, 4, 1);
 
@@ -399,10 +391,10 @@ public:
     gin::ADSRComponent* adsr = nullptr;
     gin::SVGPluginButton* retrig = nullptr;
 
-    juce::String asset1 = "M0 96C0 60.7 28.7 32 64 32H384c35.3 0 64 28.7 64 64V416c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V96zm236 35.2c-7.4-4.3-16.5-4.3-24-.1l-56 32c-11.5 6.6-15.5 21.2-8.9 32.7s21.2 15.5 32.7 8.9L200 193.4V336H160c-13.3 0-24 10.7-24 24s10.7 24 24 24h64 64c13.3 0 24-10.7 24-24s-10.7-24-24-24H248V152c0-8.6-4.6-16.5-12-20.8z";
-    juce::String asset2 = "M64 32C28.7 32 0 60.7 0 96V416c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V96c0-35.3-28.7-64-64-64H64zM190.7 184.7l-24.2 18.4c-10.5 8-25.6 6-33.6-4.5s-6-25.6 4.5-33.6l24.2-18.4c15.8-12 35.2-18.4 55.1-18.1l3.4 .1c46.5 .7 83.8 38.6 83.8 85.1c0 23.5-9.7 46-26.9 62.1L212.7 336H296c13.3 0 24 10.7 24 24s-10.7 24-24 24H152c-9.8 0-18.7-6-22.3-15.2s-1.3-19.6 5.9-26.3L244.3 240.6c7.5-7 11.7-16.8 11.7-27.1c0-20.3-16.3-36.8-36.6-37.1l-3.4-.1c-9.1-.1-18 2.8-25.3 8.3z";
-    juce::String assetS = "M64 32C28.7 32 0 60.7 0 96V416c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V96c0-35.3-28.7-64-64-64H64zM175.6 196.2c-1.1 6.4-.2 9.7 .6 11.6c1 2 2.9 4.6 7.4 7.7c10.1 6.8 25.7 11.5 46.8 17.4l2 .6 0 0c18.4 5.2 41.4 11.7 58.6 23.2c9.5 6.4 18.5 15.1 24.1 27.2c5.7 12.3 7 25.9 4.4 40.3c-4.7 26.3-23.1 43.3-45 52c-21.3 8.4-47 9.6-72.6 5.7l-.1 0 0 0c-16.3-2.6-43.7-10.7-57.3-15.1c-12.6-4-19.6-17.6-15.5-30.2s17.6-19.6 30.2-15.5c13.9 4.5 37.8 11.4 50 13.4c20.2 3 36.8 1.4 47.7-2.9c10.3-4.1 14.2-9.6 15.4-15.8c1.1-6.4 .2-9.7-.6-11.6c-1-2-2.9-4.6-7.4-7.7c-10.1-6.8-25.7-11.5-46.8-17.4l-2-.6c-18.4-5.2-41.4-11.7-58.6-23.2c-9.5-6.4-18.5-15.1-24.1-27.2c-5.7-12.3-7-25.9-4.4-40.3c4.7-26.3 23.1-43.3 45-52c21.3-8.4 47-9.6 72.6-5.7c8.1 1.2 24.4 4.8 32 6.7c12.8 3.3 20.6 16.4 17.3 29.2s-16.4 20.6-29.2 17.3c-6.7-1.7-21.3-4.9-27.3-5.7c-20.3-3.1-36.8-1.4-47.8 2.9c-10.3 4.1-14.2 9.6-15.4 15.8z";
-    juce::String assetN = "M64 32C28.7 32 0 60.7 0 96V416c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V96c0-35.3-28.7-64-64-64H64zm90.3 104.5L288 294.5V152c0-13.3 10.7-24 24-24s24 10.7 24 24V360c0 10.1-6.3 19.1-15.7 22.5s-20.1 .7-26.6-7L160 217.5V360c0 13.3-10.7 24-24 24s-24-10.7-24-24V152c0-10.1 6.3-19.1 15.7-22.5s20.1-.7 26.6 7z";
+    juce::String asset1 = "M4 0H28A4 4 0 0 1 32 4V28A4 4 0 0 1 28 32H4A4 4 0 0 1 0 28V4A4 4 0 0 1 4 0ZM12 10V13L14.500 11.500V22H12V25H20V22H17.500V8H15.500Z";
+    juce::String asset2 = "M4 0H28A4 4 0 0 1 32 4V28A4 4 0 0 1 28 32H4A4 4 0 0 1 0 28V4A4 4 0 0 1 4 0ZM10 8V11H18.500V15H10V25H22V22H13V18H21.500V8Z";
+    juce::String assetS = "M4 0H28A4 4 0 0 1 32 4V28A4 4 0 0 1 28 32H4A4 4 0 0 1 0 28V4A4 4 0 0 1 4 0ZM10 8V18H19V22H10V25H22V15H13V11H22V8Z";
+    juce::String assetN = "M4 0H28A4 4 0 0 1 32 4V28A4 4 0 0 1 28 32H4A4 4 0 0 1 0 28V4A4 4 0 0 1 4 0ZM10 25H13V14L19 25H22V8H19V19L13 8H10Z";
 };
 
 //==============================================================================
@@ -437,18 +429,7 @@ public:
         auto l = new gin::LFOComponent();
         l->phaseCallback = [this, &lfo] 
         {
-            std::vector<float> res;
-
-            if (lfo.enable->isOn())
-            {
-                res.push_back (proc.modLFOs[idx].getCurrentPhase());
-
-                for (auto v : proc.getActiveVoices())
-                    if (auto wtv = dynamic_cast<WavetableVoice*> (v))
-                        res.push_back (wtv->modLFOs[idx].getCurrentPhase());
-            }
-
-            return res;
+            return lfo.enable->isOn() ? proc.live.lfo[idx] : std::vector<float>();
         };
         l->setParams (lfo.wave, lfo.sync, lfo.rate, lfo.beat, lfo.depth, lfo.offset, lfo.phase, lfo.enable);
         addControl (l);
@@ -502,16 +483,7 @@ public:
         g->setParams (env.attack, env.decay, env.sustain, env.release);
         g->phaseCallback = [this, &env]
         {
-            std::vector<std::pair<int, float>> res;
-
-            if (env.enable->isOn())
-            {
-                for (auto v : proc.getActiveVoices())
-                    if (auto wtv = dynamic_cast<WavetableVoice*> (v))
-                        res.push_back (wtv->modADSRs[idx].getCurrentPhase());
-            }
-
-            return res;
+            return env.enable->isOn() ? proc.live.env[idx] : std::vector<std::pair<int, float>>();
         };
         addControl (g, 0, 0, 4, 1);
         addControl (retrig = new gin::SVGPluginButton (env.retrig, gin::Assets::retrigger));
@@ -555,18 +527,7 @@ public:
         auto g = new gin::StepLFOComponent (Cfg::numStepLFOSteps);
         g->phaseCallback = [this, &prs]
         {
-            std::vector<float> res;
-
-            if (prs.enable->isOn())
-            {
-                res.push_back (proc.modStepLFO.getCurrentPhase());
-                
-                for (auto v : proc.getActiveVoices())
-                    if (auto wtv = dynamic_cast<WavetableVoice*> (v))
-                        res.push_back (wtv->modStepLFO.getCurrentPhase());
-            }
-
-            return res;
+            return prs.enable->isOn() ? proc.live.step : std::vector<float>();
         };
         g->setParams (prs.beat, prs.length, prs.level, prs.enable);
         addControl (g, 0, 0, 4, 1);

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<state name="Drawbar Organ" author="plugin-circuit" tags="keys">
+  <state wt1="Drawbars" wt2="Octaves">
+    <MODMATRIX>
+    </MODMATRIX>
+  </state>
+  <param uid="osc1pos" val="72"/>
+  <param uid="osc1level" val="-13"/>
+  <param uid="osc2enable" val="1"/>
+  <param uid="osc2pos" val="35"/>
+  <param uid="osc2level" val="-20"/>
+  <param uid="attack" val="0.004"/>
+  <param uid="decay" val="0.1"/>
+  <param uid="sustain" val="100"/>
+  <param uid="release" val="0.05"/>
+  <param uid="fltenable" val="0"/>
+  <param uid="vel" val="0"/>
+  <param uid="chEnable" val="1"/>
+  <param uid="chDelay" val="8"/>
+  <param uid="chDepth" val="2.5"/>
+  <param uid="chSpeed" val="5.5"/>
+  <param uid="chWidth" val="0.8"/>
+  <param uid="chMix" val="0.5"/>
+</state>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<state name="Comb Pluck" author="plugin-circuit" tags="pluck">
+  <state wt1="Comb" wt2="Peak">
+    <MODMATRIX>
+      <MODITEM srcId="env1" depth="0.6" enabled="1" dstId="osc1pos" function="linear" biPolarMapping="0"/>
+      <MODITEM srcId="env1" depth="0.4" enabled="1" dstId="osc2pos" function="linear" biPolarMapping="0"/>
+    </MODMATRIX>
+  </state>
+  <param uid="osc1pos" val="20"/>
+  <param uid="osc1level" val="-6"/>
+  <param uid="osc2enable" val="1"/>
+  <param uid="osc2pos" val="30"/>
+  <param uid="osc2level" val="-14"/>
+  <param uid="osc2tune" val="12"/>
+  <param uid="attack" val="0.001"/>
+  <param uid="decay" val="0.6"/>
+  <param uid="sustain" val="0"/>
+  <param uid="release" val="0.5"/>
+  <param uid="fltfreq" val="90"/>
+  <param uid="fltres" val="5"/>
+  <param uid="fltamount" val="0"/>
+  <param uid="fltattack" val="0.01"/>
+  <param uid="fltdecay" val="0.3"/>
+  <param uid="fltsustain" val="0"/>
+  <param uid="fltrelease" val="0.3"/>
+  <param uid="flttype" val="0"/>
+  <param uid="fltkey" val="0"/>
+  <param uid="fltvel" val="0"/>
+  <param uid="env1enable" val="1"/>
+  <param uid="env1attack" val="0.001"/>
+  <param uid="env1decay" val="0.35"/>
+  <param uid="env1sustain" val="0"/>
+  <param uid="env1release" val="0.3"/>
+  <param uid="dlEnable" val="1"/>
+  <param uid="dlSync" val="1"/>
+  <param uid="dlBeat" val="9"/>
+  <param uid="dlFb" val="-10"/>
+  <param uid="dlCf" val="-12"/>
+  <param uid="dlMix" val="30"/>
+</state>

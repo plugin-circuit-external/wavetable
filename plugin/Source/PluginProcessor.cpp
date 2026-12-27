@@ -1,29 +1,12 @@
 #include "PluginProcessor.h"
-#include "PluginEditor.h"
 #include "WavetableVoice.h"
+#include "tables.h"
 
-#include <mutex>
+#if ! GIN_HEADLESS
+ #include "PluginEditor.h"
+#endif
 
-// If the shared CrashReporter is installed, launch it once per process (on the
-// first plugin instance) so it can scan and upload any crash from last session.
-static void launchCrashReporterOnce()
-{
-    static std::once_flag flag;
-    std::call_once (flag, []
-    {
-       #if JUCE_MAC
-        juce::File app ("/Library/Application Support/Rabien Software/Crash Reporter/CrashReporter.app");
-       #elif JUCE_WINDOWS
-        auto app = juce::File::getSpecialLocation (juce::File::globalApplicationsDirectory)
-                       .getChildFile ("Rabien Software").getChildFile ("Crash Reporter").getChildFile ("CrashReporter.exe");
-       #else
-        juce::File app;
-       #endif
-
-        if (app.exists())
-            juce::Process::openDocument (app.getFullPathName(), {});
-    });
-}
+static const char* const defaultTables[] = { "Pulse Width", "Sine to Saw" };
 
 // Builds a conversion function for a choice parameter: the value is an index into
 // names, and typed text maps back to the index of the matching name
@@ -424,99 +407,6 @@ void WavetableAudioProcessor::GrindAmpParams::setup (WavetableAudioProcessor& p)
     mix    = p.addExtParam (id + "mix",    nm + "Mix",    "Mix",     "", { 0.0, 1.0, 0.0, 1.0f }, 1.0f, 0.0f);
 }
 
-#if 0
-void convertWavetables()
-{
-    auto src = juce::File (__FILE__).getChildFile ("../../Resources/Wavetables");
-    if (! src.isDirectory())
-        return;
-
-    auto files = src.findChildFiles (juce::File::findFiles, true, "*.wav");
-    for (auto srcFile : files)
-    {
-        int sz = gin::getWavetableSize (srcFile);
-        jassert (sz > 0);
-
-        auto path = srcFile.withFileExtension (".wt" + juce::String (sz)).getFullPathName().replace ("Wavetables", "WavetablesFLAC");
-        auto dstFile = juce::File (path);
-
-        dstFile.deleteFile();
-        dstFile.getParentDirectory().createDirectory();
-
-        if (auto is = srcFile.createInputStream())
-        {
-            if (auto reader = std::unique_ptr<juce::AudioFormatReader> (juce::WavAudioFormat().createReaderFor (is.release(), true)))
-            {
-                juce::AudioSampleBuffer buffer (1, int (reader->lengthInSamples));
-                reader->read (&buffer, 0, int (reader->lengthInSamples), 0, true, false);
-
-                if (auto writer = std::unique_ptr<juce::AudioFormatWriter> (juce::FlacAudioFormat().createWriterFor (dstFile.createOutputStream().release(), reader->sampleRate, 1, 16, {}, 8)))
-                {
-                    writer->writeFromAudioReader (*reader, 0, reader->lengthInSamples);
-                }
-            }
-        }
-    }
-}
-
-void extractWavetables()
-{
-    auto save = [] (const juce::File& dst, const juce::String& name, const juce::MemoryBlock& mb)
-    {
-        auto sz = gin::getWavetableSize (mb);
-        jassert (sz > 0);
-        if (sz <= 0)
-            return;
-
-        auto f = dst.getChildFile (name + ".wav");
-
-        f.replaceWithData (mb.getData(), mb.getSize());
-    };
-
-	auto src = juce::File ("/Users/rrabien/Downloads/HavenSteps");
-    auto dst = juce::File ("/Users/rrabien/Downloads/HavenSteps_out");
-
-    for (auto f : src.findChildFiles (juce::File::findFiles, false, "*.xml"))
-    {
-        auto preset = juce::ValueTree::fromXml (f.loadFileAsString());
-        auto state = preset.getChildWithName ("state");
-
-        auto name1 = state.getProperty ("wt1");
-        auto name2 = state.getProperty ("wt2");
-
-        juce::MemoryBlock mb1;
-        juce::MemoryBlock mb2;
-
-        mb1.fromBase64Encoding (state.getProperty ("wt1Data").toString());
-        mb2.fromBase64Encoding (state.getProperty ("wt1Data").toString());
-
-        auto changed = false;
-        if (mb1.getSize() > 0)
-        {
-            save (dst, name1, mb1);
-
-            mb1.reset();
-            state.setProperty ("wt1Data", mb1.toBase64Encoding(), nullptr);
-            changed = true;
-        }
-
-        if (mb2.getSize() > 0)
-        {
-            save (dst, name2, mb2);
-
-            mb2.reset();
-            state.setProperty ("wt2Data", mb2.toBase64Encoding(), nullptr);
-            changed = true;
-        }
-
-        if (changed)
-            dst.getChildFile (f.getFileName()).replaceWithText (preset.toXmlString());
-        else
-            f.copyFileTo (dst.getChildFile (f.getFileName()));
-    }
-}
-#endif
-
 //==============================================================================
 namespace
 {
@@ -545,26 +435,14 @@ namespace
         return juce::File ("/usr/share/SocaLabs/Wavetable");
        #endif
     }
-
-    // Pre-installer location used when factory presets were embedded and gin's
-    // default getProgramDirectory() chose a "programs" folder under devId.
-    juce::File legacyUserProgramDirectory()
-    {
-       #if JUCE_MAC
-        return juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory)
-                  .getChildFile ("Application Support/com.socalabs/Wavetable/programs");
-       #else
-        return juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory)
-                  .getChildFile ("com.socalabs/Wavetable/programs");
-       #endif
-    }
 }
 
 //==============================================================================
 static gin::ProcessorOptions createProcessorOptions()
 {
     return gin::ProcessorOptions()
-        .withMidiLearn();
+        .withoutUpdateChecker()
+        .withoutNewsChecker();
 }
 
 WavetableAudioProcessor::WavetableAudioProcessor()
@@ -573,30 +451,12 @@ WavetableAudioProcessor::WavetableAudioProcessor()
     fireAmp (FXBaseCallback ([this] { return gin::Processor::getSampleRate(); })),
     grindAmp (FXBaseCallback ([this] { return gin::Processor::getSampleRate(); }))
 {
-    launchCrashReporterOnce();
-
-    // One-time migration of any user presets from the pre-installer location.
-    // Factory presets now live in systemResourceRoot()/Presets and are surfaced
-    // via getFactoryProgramDirectories(). User saves go to userResourceRoot()/Presets.
-    {
-        auto oldDir = legacyUserProgramDirectory();
-        auto newDir = userResourceRoot().getChildFile ("Presets");
-        if (oldDir.isDirectory()
-            && newDir.findChildFiles (juce::File::findFiles, false, "*.xml").isEmpty())
-        {
-            if (! newDir.isDirectory())
-                newDir.createDirectory();
-            for (auto f : oldDir.findChildFiles (juce::File::findFiles, false, "*.xml"))
-                f.copyFileTo (newDir.getChildFile (f.getFileName()));
-        }
-    }
-
 	mtsClient = MTS_RegisterClient();
     enableLegacyMode();
     setVoiceStealingEnabled (true);
 
-    osc1Table = "Analog PWM Square 01";
-    osc2Table = "Analog PWM Saw 01";
+    osc1Table = defaultTables[0];
+    osc2Table = defaultTables[1];
 
     reloadWavetables();
 
@@ -653,67 +513,79 @@ WavetableAudioProcessor::~WavetableAudioProcessor()
 
 void WavetableAudioProcessor::reloadWavetables()
 {
-    auto loadMemory = [&] (const juce::String& name) -> juce::MemoryBlock
-    {
-        auto wtDir = systemResourceRoot().getChildFile ("Wavetables");
-        if (wtDir.isDirectory())
-        {
-            for (auto& file : wtDir.findChildFiles (juce::File::findFiles, true, name + ".wt2048"))
-            {
-                juce::MemoryBlock mb;
-                if (file.loadFileAsData (mb))
-                    return mb;
-            }
-        }
-        return {};
-    };
-
-    auto shouldLoad = [&] (int osc, const juce::String& name, double sr)
-    {
-        auto& v = curTables[osc];
-        if (v.name == name && juce::exactlyEqual (v.sampleRate, sr))
-            return false;
-
-        v.name = name;
-        v.sampleRate = sr;
-        return true;
-    };
-
     auto sr = gin::Processor::getSampleRate();
     if (sr == 0)
         return;
 
-    if (userTable1.getSize() > 0)
+    for (int osc = 0; osc < Cfg::numOSCs; osc++)
     {
-        if (shouldLoad (0, osc1Table.toString(), sr))
-            loadWaveTable (osc1Tables, sr, userTable1, "wav", osc1Size);
-    }
-    else if (auto mb = loadMemory (osc1Table.toString()); mb.getSize() > 0)
-    {
-        if (shouldLoad (0, osc1Table.toString(), sr))
-            loadWaveTable (osc1Tables, sr, mb, "flac", osc1Size);
+        auto name = (osc == 0 ? osc1Table : osc2Table).toString();
+        auto& data = osc == 0 ? userTable1 : userTable2;
+        auto size = osc == 0 ? osc1Size : osc2Size;
+
+        auto& v = curTables[osc];
+        if (v.name == name && juce::exactlyEqual (v.sampleRate, sr) && v.data == data && v.size == size)
+            continue;
+
+        gin::Wavetable t;
+        if (data.isEmpty() || ! loadWaveTable (t, sr, data, size))
+        {
+            // The name of a table that isn't here stays, it plays the default one
+            juce::AudioSampleBuffer buf;
+            if (! own_tables::render (name, buf))
+                own_tables::render (defaultTables[osc], buf);
+
+            loadWavetables (t, sr, buf, 44100.0, own_tables::frameSize);
+        }
+
+        v.name = name;
+        v.sampleRate = sr;
+        v.data = data;
+        v.size = size;
+
+        {
+            juce::SpinLock::ScopedLockType sl (newTables[osc].lock);
+            std::swap (t, newTables[osc].table);
+            newTables[osc].isNew = true;
+            newTables[osc].isOld = false;
+        }
     }
 
-    if (userTable2.getSize() > 0)
+    if (modMatrix.isRemote) // the editor's copy has no audio thread
+        takeNewTables();
+}
+
+void WavetableAudioProcessor::takeNewTables()
+{
+    gin::Wavetable* tables[] = { &osc1Tables, &osc2Tables };
+
+    for (int osc = 0; osc < Cfg::numOSCs; osc++)
     {
-        if (shouldLoad (1, osc2Table.toString(), sr))
-            loadWaveTable (osc2Tables, sr, userTable2, "wav", osc2Size);
+        auto& n = newTables[osc];
+        juce::SpinLock::ScopedTryLockType sl (n.lock);
+        if (sl.isLocked() && std::exchange (n.isNew, false))
+        {
+            std::swap (*tables[osc], n.table);
+            n.isOld = true;
+        }
     }
-    else if (auto mb = loadMemory (osc2Table.toString()); mb.getSize() > 0)
+}
+
+void WavetableAudioProcessor::freeOldTables()
+{
+    for (auto& n : newTables)
     {
-        if (shouldLoad (1, osc2Table.toString(), sr))
-            loadWaveTable (osc2Tables, sr, mb, "flac", osc2Size);
+        gin::Wavetable old;
+        juce::SpinLock::ScopedLockType sl (n.lock);
+        if (! n.isNew)
+            std::swap (old, n.table);
+        n.isOld = false;
     }
 }
 
 void WavetableAudioProcessor::incWavetable (int osc, int delta)
 {
     auto& table = osc == 0 ? osc1Table : osc2Table;
-
-    if (osc == 0)
-        userTable1.reset();
-    else
-        userTable2.reset();
 
     auto tables = getWavetableNames();
 
@@ -723,29 +595,37 @@ void WavetableAudioProcessor::incWavetable (int osc, int delta)
     if (idx < 0) idx = tables.size() - 1;
     if (idx >= tables.size()) idx = 0;
 
-    table = tables[idx];
-
-    reloadWavetables();
+    setFactoryWavetable (osc, tables[idx]);
 }
 
 bool WavetableAudioProcessor::loadUserWavetable (int osc, const juce::File& f, int sz)
 {
-    auto& table = osc == 0 ? osc1Tables : osc2Tables;
-    auto& mb    = osc == 0 ? userTable1 : userTable2;
-    auto& name  = osc == 0 ? osc1Table  : osc2Table;
-    auto& size  = osc == 0 ? osc1Size   : osc2Size;
-
     juce::MemoryBlock raw;
     f.loadFileAsData (raw);
 
-    if (loadWaveTable (table, gin::Processor::getSampleRate(), raw, "wav", sz))
-    {
-        mb = raw;
-        name = f.getFileNameWithoutExtension();
-        size = sz;
-        return true;
-    }
-    return false;
+    return setUserWavetable (osc, f.getFileNameWithoutExtension(), raw, sz);
+}
+
+bool WavetableAudioProcessor::setUserWavetable (int osc, const juce::String& name, const juce::MemoryBlock& data, int sz)
+{
+    if (checkWavetable (data, sz) == 0)
+        return false;
+
+    (osc == 0 ? userTable1 : userTable2) = data;
+    (osc == 0 ? osc1Size   : osc2Size)   = sz;
+    (osc == 0 ? osc1Table  : osc2Table)  = name;
+
+    reloadWavetables();
+    return true;
+}
+
+void WavetableAudioProcessor::setFactoryWavetable (int osc, const juce::String& name)
+{
+    (osc == 0 ? userTable1 : userTable2).reset();
+    (osc == 0 ? osc1Size   : osc2Size)   = -1;
+    (osc == 0 ? osc1Table  : osc2Table)  = name;
+
+    reloadWavetables();
 }
 
 //==============================================================================
@@ -753,8 +633,8 @@ void WavetableAudioProcessor::stateUpdated()
 {
     modMatrix.stateUpdated (state);
 
-    osc1Table = state.getProperty ("wt1");
-    osc2Table = state.getProperty ("wt2");
+    osc1Table = state.getProperty ("wt1", defaultTables[0]);
+    osc2Table = state.getProperty ("wt2", defaultTables[1]);
 
     osc1Size = state.getProperty ("wt1Size", -1);
     osc2Size = state.getProperty ("wt2Size", -1);
@@ -765,9 +645,11 @@ void WavetableAudioProcessor::stateUpdated()
     userTable1.fromBase64Encoding (state.getProperty ("wt1Data").toString());
     userTable2.fromBase64Encoding (state.getProperty ("wt2Data").toString());
 
+    if (checkWavetable (userTable1, osc1Size) == 0) userTable1.reset();
+    if (checkWavetable (userTable2, osc2Size) == 0) userTable2.reset();
+
     reloadWavetables();
     presetLoaded = true;
-    lastMono = globalParams.mono->isOn();
 }
 
 void WavetableAudioProcessor::updateState()
@@ -803,36 +685,10 @@ juce::Array<juce::File> WavetableAudioProcessor::getFactoryProgramDirectories()
 juce::StringArray WavetableAudioProcessor::getWavetableNames() const
 {
     juce::StringArray tables;
-    for (auto& f : getWavetableFiles())
-        tables.add (f.getFileNameWithoutExtension());
+    for (auto& t : own_tables::getList())
+        tables.add (t.name);
 
-    tables.sortNatural();
     return tables;
-}
-
-juce::Array<juce::File> WavetableAudioProcessor::getWavetableFiles() const
-{
-    juce::Array<juce::File> files;
-    auto wtDir = systemResourceRoot().getChildFile ("Wavetables");
-    if (wtDir.isDirectory())
-        files = wtDir.findChildFiles (juce::File::findFiles, true, "*.wt2048");
-
-    struct Sorter
-    {
-        static int compareElements (const juce::File& a, const juce::File& b)
-        {
-            auto categoryCmp = a.getParentDirectory().getFileName()
-                                .compareNatural (b.getParentDirectory().getFileName());
-            if (categoryCmp != 0)
-                return categoryCmp;
-            return a.getFileNameWithoutExtension()
-                    .compareNatural (b.getFileNameWithoutExtension());
-        }
-    };
-    Sorter sorter;
-    files.sort (sorter);
-
-    return files;
 }
 
 //==============================================================================
@@ -914,7 +770,15 @@ void WavetableAudioProcessor::reset()
 
     modStepLFO.reset();
 
-    reloadWavetables();
+    // No key, pedal or bend is left
+    turnOffAllVoices (false);
+    for (int ch = 1; ch <= 16; ch++)
+    {
+        instrument.sustainPedal (ch, false);
+        instrument.sostenutoPedal (ch, false);
+        instrument.pitchbend (ch, juce::MPEValue::centreValue());
+    }
+    modMatrix.setMonoValue (modScrPitchBend, 0.0f);
 }
 
 void WavetableAudioProcessor::prepareToPlay (double newSampleRate, int newSamplesPerBlock)
@@ -936,7 +800,10 @@ void WavetableAudioProcessor::prepareToPlay (double newSampleRate, int newSample
     modStepLFO.setSampleRate (newSampleRate);
 
     reloadWavetables();
+    takeNewTables();
     analogTables.setSampleRate (newSampleRate);
+
+    reset();
 }
 
 void WavetableAudioProcessor::releaseResources()
@@ -956,25 +823,21 @@ void WavetableAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, ju
     juce::ScopedNoDenormals noDenormals;
 
     if (buffer.getNumChannels() != 2)
-        return;
-
-    if (! dspLock.tryEnter())
     {
-        blockMissed = true;
+        buffer.clear();
         return;
     }
 
-    if (midiLearn)
-        midiLearn->processBlock (midi, buffer.getNumSamples());
+    takeNewTables();
+    modMatrix.takeChanges();
 
 	if (mtsClient)
 		for (auto itr : midi)
 			if (auto m = itr.getMessage(); m.isSysEx())
 				MTS_ParseMIDIDataU (mtsClient, itr.data, itr.numBytes);
 
-    if (blockMissed || presetLoaded || lastMono != globalParams.mono->isOn())
+    if (presetLoaded.exchange (false) || lastMono != globalParams.mono->isOn())
     {
-        blockMissed = presetLoaded = false;
         lastMono = globalParams.mono->isOn();
         stereoDelay.reset();
         reverb.reset();
@@ -1022,31 +885,153 @@ void WavetableAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, ju
         scopeFifo.write (buffer);
 
     endBlock (buffer.getNumSamples());
-       
-    dspLock.exit();
+    writeLive (buffer.getNumSamples());
+}
+
+// voices, cpu, position, formant and bend of both tables, the mono LFOs, the mono steps,
+// then for each voice: amp, filter and envelopes (phase and level), LFOs, steps, cutoff, and last what the modulation matrix writes
+static constexpr int liveHead = 2 + 3 * Cfg::numOSCs + Cfg::numLFOs + 1;
+static constexpr int liveVoice = 2 * (2 + Cfg::numENVs) + Cfg::numLFOs + 2;
+
+void WavetableAudioProcessor::writeLive (int numSamples)
+{
+    liveSamples += numSamples;
+    if (liveSamples > int (gin::Processor::getSampleRate()) / 4)
+    {
+        liveSamples = 0;
+        liveCpu = getCpuUsage();
+    }
+
+    if (! liveWanted.load())
+        return;
+
+    const juce::SpinLock::ScopedTryLockType sl (liveLock);
+    if (! sl.isLocked())
+        return;
+
+    auto* d = liveValues.data();
+    int n = 0, count = 0;
+    WavetableVoice* first = nullptr;
+
+    for (auto v : voices)
+        if (auto sv = static_cast<WavetableVoice*> (v); sv->isActive() && ! sv->isFastKill() && ++count == 1)
+            first = sv;
+
+    d[n++] = float (count);
+    d[n++] = float (liveCpu);
+
+    for (int i = 0; i < Cfg::numOSCs; i++)
+    {
+        auto p = first != nullptr ? first->getLiveWTParams (i) : gin::WTOscillator::Params();
+        d[n++] = p.position;
+        d[n++] = p.formant;
+        d[n++] = p.bend;
+    }
+
+    for (auto& l : modLFOs)
+        d[n++] = l.getCurrentPhase();
+    d[n++] = modStepLFO.getCurrentPhase();
+
+    for (auto v : voices)
+    {
+        auto sv = static_cast<WavetableVoice*> (v);
+        if (! sv->isActive() || sv->isFastKill())
+            continue;
+
+        auto add = [&] (std::pair<int, float> phase)
+        {
+            d[n++] = float (phase.first);
+            d[n++] = phase.second;
+        };
+
+        add (sv->adsr.getCurrentPhase());
+        add (sv->filterADSR.getCurrentPhase());
+        for (auto& a : sv->modADSRs)
+            add (a.getCurrentPhase());
+        for (auto& l : sv->modLFOs)
+            d[n++] = l.getCurrentPhase();
+        d[n++] = sv->modStepLFO.getCurrentPhase();
+        d[n++] = sv->getFilterCutoffNormalized();
+    }
+
+    numLive = n + modMatrix.writeLiveValues (d + n, maxLive - n);
+    liveWanted = false;
+}
+
+bool WavetableAudioProcessor::readLive (std::vector<float>& dest)
+{
+    if (liveWanted.load())
+        return false;
+
+    {
+        const juce::SpinLock::ScopedLockType sl (liveLock);
+        dest.assign (liveValues.begin(), liveValues.begin() + numLive);
+    }
+    liveWanted = true;
+    return ! dest.empty();
+}
+
+void WavetableAudioProcessor::showLive (const float* d, int num)
+{
+    live = {};
+    modMatrix.remoteValues.clear();
+
+    if (num < liveHead || ! (d[0] >= 0 && d[0] <= 64) || num < liveHead + int (d[0]) * liveVoice)
+        return;
+
+    int n = 0;
+    live.voices = int (d[n++]);
+    live.cpu = int (d[n++]);
+
+    for (auto& p : live.wt)
+    {
+        p.position = d[n++];
+        p.formant = d[n++];
+        p.bend = d[n++];
+    }
+
+    for (auto& l : live.lfo)
+        l.push_back (d[n++]);
+    live.step.push_back (d[n++]);
+
+    for (int v = 0; v < live.voices; v++)
+    {
+        auto next = [&]
+        {
+            n += 2;
+            return std::pair<int, float> { int (d[n - 2]), d[n - 1] };
+        };
+
+        live.adsr.push_back (next());
+        live.filter.push_back (next());
+        for (auto& e : live.env)
+            e.push_back (next());
+        for (auto& l : live.lfo)
+            l.push_back (d[n++]);
+        live.step.push_back (d[n++]);
+        live.cutoff.add (d[n++]);
+    }
+
+    while (n + 2 <= num)
+    {
+        auto index = int (d[n]), count = int (d[n + 1]);
+        n += 2;
+        if (count < 0 || count > num - n)
+            break;
+        modMatrix.remoteValues[index] = juce::Array<float> (d + n, count);
+        n += count;
+    }
 }
 
 juce::Array<float> WavetableAudioProcessor::getLiveFilterCutoff()
 {
-    juce::Array<float> values;
-
-    for (auto v : voices)
-    {
-        if (v->isActive())
-        {
-            auto vav = dynamic_cast<WavetableVoice*>(v);
-            values.add (vav->getFilterCutoffNormalized());
-        }
-    }
-    return values;
+    return live.cutoff;
 }
 
 gin::WTOscillator::Params WavetableAudioProcessor::getLiveWTParams (int osc)
 {
-    for (auto v : voices)
-        if (v->isActive())
-            if (auto vav = dynamic_cast<WavetableVoice*>(v))
-                return vav->getLiveWTParams (osc);
+    if (live.voices > 0)
+        return live.wt[osc];
 
     gin::WTOscillator::Params p;
     p.position  = oscParams[osc].pos->getUserValue() / 100.0f;
@@ -1233,7 +1218,7 @@ void WavetableAudioProcessor::updateParams (int newBlockSize)
         if (delayParams.sync->isOn())
         {
             auto& duration = gin::NoteDuration::getNoteDurations()[(size_t)modMatrix.getValue (delayParams.beat)];
-            delayParams.delay->setUserValue (duration.toSeconds (getPlayHead()));
+            delayParams.delay->setUserValueQuietly (duration.toSeconds (getPlayHead()));
             stereoDelay.setParams (delayParams.delay->getUserValue(),
                                    modMatrix.getValue (delayParams.mix),
                                    modMatrix.getValue (delayParams.fb),
@@ -1241,7 +1226,7 @@ void WavetableAudioProcessor::updateParams (int newBlockSize)
         }
         else
         {
-            delayParams.delay->setUserValue (modMatrix.getValue (delayParams.time));
+            delayParams.delay->setUserValueQuietly (modMatrix.getValue (delayParams.time));
             stereoDelay.setParams (modMatrix.getValue (delayParams.delay),
                                    modMatrix.getValue (delayParams.mix),
                                    modMatrix.getValue (delayParams.fb),
@@ -1264,60 +1249,50 @@ void WavetableAudioProcessor::updateParams (int newBlockSize)
     outputGain.setGain (modMatrix.getValue (globalParams.level));
 }
 
-bool WavetableAudioProcessor::loadWaveTable (gin::Wavetable& table, double sr, const juce::MemoryBlock& wav, const juce::String& format, int size)
+int WavetableAudioProcessor::checkWavetable (const juce::MemoryBlock& wav, int size)
 {
-    auto is = new juce::MemoryInputStream (wav, false);
+    if (wav.isEmpty() || wav.getSize() > maxWavetableBytes)
+        return 0;
 
-    if (format == "wav")
-    {
-        if (auto reader = std::unique_ptr<juce::AudioFormatReader> (juce::WavAudioFormat().createReaderFor (is, true)))
-        {
-            if (size <= 0)
-                size = gin::getWavetableSize (wav);
+    if (size <= 0)
+        size = gin::getWavetableSize (wav);
 
-            if (size > 0)
-            {
-                int samplesToUse = int (reader->lengthInSamples);
-                int frames = samplesToUse / size;
+    if (size != 256 && size != 512 && size != 1024 && size != 2048)
+        return 0;
 
-                samplesToUse = frames * size;
+    juce::WavAudioFormat format;
+    auto reader = std::unique_ptr<juce::AudioFormatReader> (format.createReaderFor (new juce::MemoryInputStream (wav, false), true));
+    return reader != nullptr && reader->lengthInSamples >= size && reader->numChannels > 0 ? size : 0;
+}
 
-                juce::AudioSampleBuffer buf (1, samplesToUse);
-                reader->read (&buf, 0, samplesToUse, 0, true, false);
+bool WavetableAudioProcessor::loadWaveTable (gin::Wavetable& table, double sr, const juce::MemoryBlock& wav, int size)
+{
+    size = checkWavetable (wav, size);
+    if (size == 0)
+        return false;
 
-                gin::Wavetable t;
-                loadWavetables (t, sr, buf, reader->sampleRate, size);
+    juce::WavAudioFormat format;
+    auto reader = std::unique_ptr<juce::AudioFormatReader> (format.createReaderFor (new juce::MemoryInputStream (wav, false), true));
 
-                juce::ScopedLock sl (dspLock);
-                std::swap (t, table);
+    // 256 waves are what other synths have, a longer file would only fill the memory
+    int frames = int (std::min<juce::int64> (256, reader->lengthInSamples / size));
 
-                return true;
-            }
-        }
-    }
-    else if (format == "flac")
-    {
-        if (auto reader = std::unique_ptr<juce::AudioFormatReader> (juce::FlacAudioFormat().createReaderFor (is, true)))
-        {
-            juce::AudioSampleBuffer buf (1, int (reader->lengthInSamples));
-            reader->read (&buf, 0, int (reader->lengthInSamples), 0, true, false);
+    juce::AudioSampleBuffer buf (1, frames * size);
+    reader->read (&buf, 0, frames * size, 0, true, false);
 
-            gin::Wavetable t;
-            loadWavetables (t, sr, buf, reader->sampleRate, 2048);
+    for (int i = 0; i < buf.getNumSamples(); i++)
+        if (auto& s = buf.getWritePointer (0)[i]; ! std::isfinite (s) || std::abs (s) > 16.0f)
+            s = 0.0f;
 
-            juce::ScopedLock sl (dspLock);
-            std::swap (t, table);
-
-            return true;
-        }
-    }
-
-    return false;
+    return loadWavetables (table, sr, buf, juce::jlimit (8000.0, 384000.0, reader->sampleRate), size);
 }
 
 void WavetableAudioProcessor::handleMidiEvent (const juce::MidiMessage& m)
 {
     gin::Synthesiser::handleMidiEvent (m);
+
+    if (m.isAllSoundOff())
+        turnOffAllVoices (false);
 
     if (m.isPitchWheel())
         modMatrix.setMonoValue (modScrPitchBend, float (m.getPitchWheelValue()) / 0x2000 - 1.0f);
@@ -1332,12 +1307,20 @@ void WavetableAudioProcessor::handleController ([[maybe_unused]] int ch, int num
 //==============================================================================
 bool WavetableAudioProcessor::hasEditor() const
 {
+   #if GIN_HEADLESS
+    return false;
+   #else
     return true;
+   #endif
 }
 
 juce::AudioProcessorEditor* WavetableAudioProcessor::createEditor()
 {
+   #if GIN_HEADLESS
+    return nullptr;
+   #else
     return new gin::ScaledPluginEditor (new WavetableAudioProcessorEditor (*this), state);
+   #endif
 }
 
 //==============================================================================

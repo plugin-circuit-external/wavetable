@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<state name="Coarse Machine" author="plugin-circuit" tags="effect">
+  <state wt1="Coarse Steps" wt2="Pushed Saw">
+    <MODMATRIX>
+      <MODITEM srcId="lfo1" depth="0.45" enabled="1" dstId="osc1pos" function="linear" biPolarMapping="1"/>
+      <MODITEM srcId="lfo1" depth="0.2" enabled="1" dstId="fltfreq" function="linear" biPolarMapping="1"/>
+    </MODMATRIX>
+  </state>
+  <param uid="osc1pos" val="50"/>
+  <param uid="osc1level" val="-8"/>
+  <param uid="osc2enable" val="1"/>
+  <param uid="osc2pos" val="60"/>
+  <param uid="osc2level" val="-12"/>
+  <param uid="osc2tune" val="-12"/>
+  <param uid="attack" val="0.002"/>
+  <param uid="decay" val="0.3"/>
+  <param uid="sustain" val="80"/>
+  <param uid="release" val="0.2"/>
+  <param uid="fltfreq" val="74"/>
+  <param uid="fltres" val="35"/>
+  <param uid="fltamount" val="0"/>
+  <param uid="fltattack" val="0.01"/>
+  <param uid="fltdecay" val="0.3"/>
+  <param uid="fltsustain" val="0"/>
+  <param uid="fltrelease" val="0.3"/>
+  <param uid="flttype" val="4"/>
+  <param uid="fltkey" val="0"/>
+  <param uid="fltvel" val="0"/>
+  <param uid="lfo1enable" val="1"/>
+  <param uid="lfo1wave" val="10"/>
+  <param uid="lfo1rate" val="1"/>
+  <param uid="lfo1sync" val="1"/>
+  <param uid="lfo1beat" val="16"/>
+  <param uid="dsEnable" val="1"/>
+  <param uid="distMode" val="1"/>
+  <param uid="crushrate" val="0.35"/>
+  <param uid="crushrez" val="0.4"/>
+  <param uid="crushmix" val="0.6"/>
+</state>

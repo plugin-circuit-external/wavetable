@@ -2,7 +2,7 @@
 
 #include <JuceHeader.h>
 #include "Cfg.h"
-#include "MTS-ESP/Client/libMTSClient.h"
+#include "mts.h"
 
 class WavetableAudioProcessor;
 
