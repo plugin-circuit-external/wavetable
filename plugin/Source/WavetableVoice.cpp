@@ -96,6 +96,7 @@ void WavetableVoice::noteStarted()
         l.noteOn (proc.lfoParams[idx++].retrig->getBoolValue() ? -1 : proc.rng.nextFloat());
 
     modStepLFO.reset();
+    modStepLFO.setNumPoints (int (proc.stepLfoParams.length->getProcValue())); // without points a free phase would be 0 / 0
     modStepLFO.noteOn (proc.stepLfoParams.retrig->getBoolValue() ? -1 : proc.rng.nextFloat());
 
     adsr.reset();

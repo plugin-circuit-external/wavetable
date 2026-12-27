@@ -17,14 +17,29 @@ Saw" plays instead; the name stays in the state. Tables the user had loaded from
 Own tables come in with the + beside the picture of the waves: wav files with 256, 512, 1024 or 2048 samples per wave, up to 4 MB and 256
 waves.
 
+## What works
+
+`check-port.sh` passes. Tried by script in the kit's test page, in Chromium, WebKit and Firefox: all knobs and switches, the tables and own files, the
+matrix, the step and gate patterns, presets, the size of the window, reopening the editor, loading a state while a dialog or list is open,
+the host pausing the audio.
+
+Natively it sounds identical to the bit with the original if both get our tables and the original gets the fixes below: over 1000 settings, 44.1 to
+192 kHz, blocks of 1 to 1000 and of changing size.
+
+One voice takes 0.4 % of one core of an M-series Mac, eight voices with 2 x 8 unison 5 %. At 192 kHz, 40 voices with 2 x 8 unison and all effects need more
+than a core.
+
 ## What was changed
 
 - Notes ended neither by a reset nor by "All sound off" (CC 120).
 - A new table no longer interrupts the sound for a block and no longer ends notes. Files with odd sizes or damaged lengths are refused,
   they were read and written past their end. A table that isn't there no longer leaves the one before playing.
-- No memory is taken while playing, except inside JUCE when very many keys are held.
+- No memory is taken while playing, except by JUCE's own list of held keys when a key goes down or up.
 - Delay: with feedback and cross feedback both near 0 dB it grew without end. Clearing it no longer takes a long time.
 - Gate: attack and release on the right side were wrong at other rates than 44.1 kHz.
+- The output is limited to 100 (+40 dBFS), and if a number breaks inside, the plugin starts again from silence instead of staying silent.
+- Each effect plays once, also where a damaged state names one twice: a delay behind itself grew without end.
+- With Retrig off, the step LFO stood still for the first note of each voice.
 - Values that are no numbers are refused in states and presets, also in the modulation matrix.
 - The step LFO, the gate, the switches and the matrix aren't parameters of the host. The editor sends them to the engine itself.
 - `wclap/gin` has changed copies of some files of Gin, the author's library: no MIDI learn, no checks for updates and news, no folder watcher.

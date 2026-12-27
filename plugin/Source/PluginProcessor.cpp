@@ -757,13 +757,7 @@ void WavetableAudioProcessor::reset()
 {
     Processor::reset();
 
-    gate.reset();
-    chorus.reset();
-    stereoDelay.reset();
-    reverb.reset();
-	bitcrusher.reset();
-	fireAmp.reset();
-	grindAmp.reset();
+    resetEffects();
 
     for (auto& l : modLFOs)
         l.reset();
@@ -779,6 +773,39 @@ void WavetableAudioProcessor::reset()
         instrument.pitchbend (ch, juce::MPEValue::centreValue());
     }
     modMatrix.setMonoValue (modScrPitchBend, 0.0f);
+}
+
+void WavetableAudioProcessor::resetEffects()
+{
+    gate.reset();
+    chorus.reset();
+    stereoDelay.reset();
+    reverb.reset();
+	bitcrusher.reset();
+	fireAmp.reset();
+	grindAmp.reset();
+}
+
+void WavetableAudioProcessor::limitOutput (juce::AudioSampleBuffer& buffer)
+{
+    auto finite = true;
+    for (int ch = 0; ch < buffer.getNumChannels(); ch++)
+    {
+        auto* d = buffer.getWritePointer (ch);
+        for (int i = 0; i < buffer.getNumSamples(); i++)
+        {
+            finite = finite && std::isfinite (d[i]);
+            d[i] = juce::jlimit (-100.0f, 100.0f, d[i]);
+        }
+    }
+
+    if (! finite)
+    {
+        // The delay, the reverb or a filter would keep it for ever
+        buffer.clear();
+        resetEffects();
+        turnOffAllVoices (false);
+    }
 }
 
 void WavetableAudioProcessor::prepareToPlay (double newSampleRate, int newSamplesPerBlock)
@@ -880,6 +907,7 @@ void WavetableAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, ju
     }
 
     playhead = nullptr;
+    limitOutput (buffer);
 
     if (buffer.getNumSamples() <= scopeFifo.getFreeSpace() && buffer.getNumChannels() == scopeFifo.getNumChannels())
         scopeFifo.write (buffer);
@@ -1089,11 +1117,11 @@ void WavetableAudioProcessor::applyEffect (juce::AudioSampleBuffer& buffer, int 
 
 void WavetableAudioProcessor::applyEffects (juce::AudioSampleBuffer& buffer)
 {
-    applyEffect (buffer, fxParams.fx1->getUserValueInt());
-    applyEffect (buffer, fxParams.fx2->getUserValueInt());
-    applyEffect (buffer, fxParams.fx3->getUserValueInt());
-    applyEffect (buffer, fxParams.fx4->getUserValueInt());
-    applyEffect (buffer, fxParams.fx5->getUserValueInt());
+    // Each effect only once: a delay that hears itself a second time grows without end
+    int done = 0;
+    for (auto fx : { fxParams.fx1, fxParams.fx2, fxParams.fx3, fxParams.fx4, fxParams.fx5 })
+        if (auto fxId = fx->getUserValueInt(); (std::exchange (done, done | (1 << fxId)) & (1 << fxId)) == 0)
+            applyEffect (buffer, fxId);
 
     // Output gain
     outputGain.process (buffer);

@@ -78,6 +78,8 @@ public:
     bool hasOldTables() const noexcept { return newTables[0].isOld.load() || newTables[1].isOld.load(); }
 
     void applyEffects (juce::AudioSampleBuffer& buffer);
+    void resetEffects();
+    void limitOutput (juce::AudioSampleBuffer& buffer);
     void applyEffect (juce::AudioSampleBuffer& buffer, int fxId);
 
     /** The size in samples of a wave in this file, 0 if it is none that can be played. */
