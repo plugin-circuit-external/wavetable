@@ -63,6 +63,13 @@ paths = ["modules/gin/modules/gin/utilities/gin_easing.h"]
 notice = ["modules/gin/modules/gin/utilities/gin_easing.h"]
 
 [[component]]
+name = "Catenary: cables of the modulation"
+license = "MIT"
+copyright = ["(c) 2021 Adrian Pflugshaupt"]
+paths = ["modules/gin/modules/gin/geometry/gin_catenary.h"]
+notice = ["kit:licenses/MIT.txt"]
+
+[[component]]
 name = "dRowAudio: triggered scope"
 license = "MIT"
 copyright = ["Copyright 2004-13 by dRowAudio"]
